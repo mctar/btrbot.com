@@ -1,0 +1,360 @@
+:root {
+  color-scheme: light;
+  --paper: #f8f7f3;
+  --ink: #242823;
+  --muted: #555c54;
+  --accent: #285344;
+  --rule: #d6d9d0;
+  --wash: #edf0e9;
+  --serif: Georgia, "Times New Roman", serif;
+  --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  display: flex;
+  min-height: 100vh;
+  flex-direction: column;
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+}
+
+main {
+  flex: 1;
+}
+
+a {
+  color: var(--accent);
+  text-underline-offset: 0.18em;
+}
+
+a:hover {
+  text-decoration-thickness: 0.12em;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}
+
+.skip-link {
+  position: fixed;
+  z-index: 2;
+  top: 0.75rem;
+  left: 0.75rem;
+  padding: 0.75rem 1rem;
+  transform: translateY(-180%);
+  background: var(--paper);
+  font-family: var(--sans);
+}
+
+.skip-link:focus {
+  transform: none;
+}
+
+.frame {
+  width: min(100% - 3rem, 60rem);
+  margin-inline: auto;
+}
+
+.masthead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-block: 1.25rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.wordmark {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.7rem;
+  color: var(--ink);
+  font-size: 1.22rem;
+  text-decoration: none;
+}
+
+.wordmark:hover {
+  text-decoration: underline;
+}
+
+.pause {
+  display: inline-flex;
+  width: 1.7rem;
+  height: 1.7rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.2rem;
+  border: 1px solid var(--accent);
+  color: var(--accent);
+}
+
+.pause::before,
+.pause::after {
+  width: 2px;
+  height: 0.67rem;
+  background: currentColor;
+  content: "";
+}
+
+.masthead nav,
+.site-footer,
+.label,
+time,
+.profile-role,
+.byline span,
+.sources {
+  font-family: var(--sans);
+}
+
+.masthead nav a {
+  display: flex;
+  min-height: 2.75rem;
+  align-items: center;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.masthead nav a:hover {
+  text-decoration: underline;
+}
+
+.profile {
+  padding-block: clamp(4rem, 10vw, 7.75rem) clamp(3rem, 8vw, 5.4rem);
+}
+
+.profile h1,
+.article-header h1 {
+  margin: 0;
+  font-weight: 400;
+  letter-spacing: -0.044em;
+  line-height: 1.04;
+  text-wrap: balance;
+}
+
+.profile h1 {
+  font-size: clamp(3.15rem, 9vw, 6.1rem);
+  text-wrap: wrap;
+}
+
+.profile-role {
+  margin: 1rem 0 0;
+  color: var(--muted);
+  font-size: clamp(0.95rem, 2vw, 1.1rem);
+  line-height: 1.55;
+}
+
+.essay-index {
+  border-top: 1px solid var(--rule);
+  padding-block: 1.55rem 4.5rem;
+}
+
+.essay-index h2,
+.label {
+  margin: 0;
+  color: var(--accent);
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  font-weight: 650;
+  letter-spacing: 0.085em;
+  text-transform: uppercase;
+}
+
+.essay-list {
+  margin: 1.75rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.essay-entry {
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1fr);
+  align-items: baseline;
+  gap: 1rem;
+}
+
+time {
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.essay-entry h3 {
+  margin: 0;
+  font-size: clamp(1.55rem, 4.5vw, 2.35rem);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.16;
+}
+
+.essay-entry h3 a {
+  text-decoration-color: transparent;
+}
+
+.essay-entry h3 a:hover,
+.essay-entry h3 a:focus-visible {
+  text-decoration-color: currentColor;
+}
+
+.essay-entry p {
+  max-width: 35rem;
+  margin: 0.65rem 0 0;
+  color: var(--muted);
+  font-size: 1.125rem;
+  line-height: 1.55;
+}
+
+.article {
+  width: min(100%, 42rem);
+  margin-inline: auto;
+}
+
+.article-header {
+  padding-block: clamp(3rem, 8vw, 5.75rem) 2.2rem;
+  border-bottom: 1px solid var(--rule);
+}
+
+.article-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.55rem 1rem;
+  margin: 0 0 1.1rem;
+}
+
+.article-header h1 {
+  font-size: clamp(2.65rem, 7.3vw, 4.8rem);
+}
+
+.byline {
+  margin: 1.25rem 0 0;
+  line-height: 1.6;
+}
+
+.byline span {
+  display: block;
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+
+.prose {
+  padding-block: 2rem 0;
+  font-size: clamp(1.125rem, 2.2vw, 1.25rem);
+  line-height: 1.67;
+  overflow-wrap: break-word;
+}
+
+.prose p {
+  margin: 0 0 1.3em;
+}
+
+.prose h2 {
+  margin: 1.4em 0 0.48em;
+  font-size: 1.28em;
+  font-weight: 600;
+  letter-spacing: -0.016em;
+  line-height: 1.26;
+}
+
+.note-ref {
+  margin-inline-start: 0.12em;
+  font-family: var(--sans);
+  font-size: 0.7em;
+  line-height: 0;
+}
+
+.note-ref a {
+  text-decoration: none;
+}
+
+.note-ref a:hover {
+  text-decoration: underline;
+}
+
+.notes {
+  margin-top: 2.5rem;
+  border-top: 1px solid var(--rule);
+  padding-top: 1.25rem;
+  color: var(--muted);
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.notes ol {
+  margin: 0.85rem 0 0;
+  padding-inline-start: 1.3rem;
+}
+
+.notes li + li {
+  margin-top: 0.65rem;
+}
+
+.notes li:target {
+  color: var(--ink);
+}
+
+.note-back {
+  padding-inline: 0.25em;
+}
+
+.product-line {
+  margin-block: 2rem;
+  padding: 1rem 1.15rem;
+  border-inline-start: 2px solid var(--accent);
+  background: var(--wash);
+  font-size: 1.125rem;
+  line-height: 1.5;
+}
+
+.sources {
+  margin-block: 0 3.75rem;
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.6;
+}
+
+.sources summary {
+  width: fit-content;
+  padding-block: 0.5rem;
+  cursor: pointer;
+  color: var(--accent);
+}
+
+.sources ul {
+  margin: 0.4rem 0 0;
+  padding-inline-start: 1.25rem;
+}
+
+.site-footer {
+  padding-block: 1.2rem 2rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.site-footer p {
+  margin: 0;
+}
+
+@media (max-width: 37rem) {
+  .frame {
+    width: calc(100% - 2rem);
+  }
+
+  .masthead {
+    padding-block: 0.65rem;
+  }
+
+  .essay-entry {
+    grid-template-columns: 1fr;
+    gap: 0.45rem;
+  }
+}

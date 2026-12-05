@@ -1,0 +1,40 @@
+# Keeps btrbot.com/beibi/ fed with the position of AF080 on 5 December 2026.
+# Writes status.json to the beibi-data branch, so main and the Pages build stay untouched.
+# Safe to delete after the flight; the script also does nothing outside the flight window.
+name: Beibi tracker poll
+
+on:
+  schedule:
+    - cron: "*/5 5-23 5 12 *"
+    - cron: "*/5 0-8 6 12 *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: beibi-poll
+  cancel-in-progress: false
+
+jobs:
+  poll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Poll and publish
+        run: |
+          git fetch --depth=1 origin beibi-data
+          git worktree add data FETCH_HEAD
+          cp data/status.json prev.json 2>/dev/null || echo '{}' > prev.json
+          node .github/scripts/beibi-poll.mjs prev.json data/status.json
+          cd data
+          if git diff --quiet -- status.json; then echo "No change."; exit 0; fi
+          git config user.name "beibi-bot"
+          git config user.email "beibi-bot@users.noreply.github.com"
+          git add status.json
+          git commit -q -m "Beibi status $(date -u +%H:%M)"
+          git push origin HEAD:beibi-data

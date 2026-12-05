@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Min beibi dro avsted</title>
+<meta name="description" content="Følg AF080 fra Paris til San Francisco, ett hjerte om gangen.">
+<meta property="og:title" content="Min beibi dro avsted">
+<meta property="og:description" content="Følg AF080 fra Paris til San Francisco, ett hjerte om gangen.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://btrbot.com/beibi/">
+<meta property="og:image" content="https://btrbot.com/beibi/share.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* Plan: one riso-printed cut-paper poster. Cream stock, deep ink, hot pink, dusty plum, a dab of butter. Single column, the sky scene is the hero. Single theme by choice. */
+:root{--paper:#f1e6cf;--sheet:#fbf4e4;--ink:#1c1836;--pink:#ff3b86;--plum:#7b4a70;--butter:#ffc94a;
+--display:"Bagel Fat One","Arial Rounded MT Bold","Trebuchet MS",sans-serif;--body:"Bricolage Grotesque","Avenir Next","Segoe UI",sans-serif;--mono:"DM Mono","SFMono-Regular",Menlo,monospace;color-scheme:light}
+*{box-sizing:border-box}
+html{background:var(--paper)}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:9;opacity:.33;mix-blend-mode:multiply;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .11 0 0 0 0 .09 0 0 0 0 .21 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+main{max-width:760px;margin:0 auto;padding:20px 18px 56px;display:flex;flex-direction:column;gap:26px}
+h1,h2,p{margin:0}
+[hidden]{display:none!important}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+
+<style>
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.tag{font-family:var(--mono);font-size:.78rem;letter-spacing:.06em;text-transform:uppercase;background:var(--ink);color:var(--sheet);padding:6px 12px;transform:rotate(-1.2deg);clip-path:polygon(0 8%,3% 0,97% 4%,100% 14%,99% 92%,96% 100%,2% 96%)}
+.lang{display:flex;gap:6px}
+.lang button{font-family:var(--mono);font-size:.78rem;letter-spacing:.06em;background:transparent;border:2px solid var(--ink);border-radius:999px;padding:4px 12px}
+.lang button[aria-pressed="true"]{background:var(--ink);color:var(--sheet)}
+</style>
+<header class="top">
+  <span class="tag" data-i18n="tag">AF080 · Paris til San Francisco · lør 5. des</span>
+  <div class="lang" role="group" aria-label="Språk / Language">
+    <button type="button" id="lang-no" aria-pressed="true">NO</button>
+    <button type="button" id="lang-en" aria-pressed="false">EN</button>
+  </div>
+</header>
+
+<style>
+.hero{display:flex;flex-direction:column;gap:14px}
+.hero h1{font-family:var(--display);font-weight:400;font-size:clamp(2.9rem,13vw,5.6rem);line-height:.9;letter-spacing:-.01em;text-wrap:balance;text-shadow:.05em .045em 0 var(--butter)}
+.hero h1 em{font-style:normal;color:var(--pink);text-shadow:.05em .045em 0 var(--ink)}
+.hero p{max-width:34em;font-size:1.08rem}
+.pill{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;font-family:var(--mono);font-size:.82rem;letter-spacing:.04em;text-transform:uppercase;border:2px solid var(--ink);border-radius:999px;padding:5px 14px 5px 10px;background:var(--sheet)}
+.pill i{width:10px;height:10px;border-radius:50%;background:var(--pink);animation:blink 1.6s ease-in-out infinite}
+@keyframes blink{50%{transform:scale(.55);opacity:.5}}
+.live{align-self:flex-start;font-family:var(--mono);font-size:.78rem;background:var(--butter);padding:3px 10px;transform:rotate(-.6deg)}
+.live.warn{background:var(--pink);font-weight:500}
+.song{align-self:flex-start;display:inline-flex;align-items:center;gap:10px;font-family:var(--display);font-size:1.15rem;line-height:1;color:var(--sheet);background:var(--ink);text-decoration:none;padding:8px 18px 8px 8px;border-radius:999px;box-shadow:.18em .18em 0 var(--pink)}
+.song:hover{box-shadow:.18em .18em 0 var(--butter)}
+.song svg{width:34px;height:34px;animation:spin 4s linear infinite}
+.song small{font-family:var(--mono);font-size:.68rem;letter-spacing:.05em;opacity:.8;display:block;margin-top:3px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+<section class="hero">
+  <span class="pill"><i aria-hidden="true"></i><span id="pill">Venter på avgang</span></span>
+  <h1 id="headline">Min <em>beibi</em> drar snart avsted</h1>
+  <p id="subline">Flyet står fortsatt pent på bakken i Paris. Ennå tid til en siste melding med altfor mange hjerter.</p>
+  <p class="live" id="live" hidden></p>
+  <a class="song" id="song" href="https://music.youtube.com/watch?v=SxTbHvs-9vM" target="_blank" rel="noopener">
+    <svg viewBox="-17 -17 34 34" aria-hidden="true"><circle r="16" fill="#fbf4e4"/><circle r="11.5" fill="none" stroke="#1c1836" stroke-width=".8"/><circle r="8.5" fill="none" stroke="#1c1836" stroke-width=".8"/><circle r="5.5" fill="#ff3b86"/><circle r="1.4" fill="#1c1836"/><rect x="-1" y="-15" width="2" height="5" fill="#ffc94a"/></svg>
+    <span><span data-i18n="song">Sett på sangen</span><small data-i18n="songs">deLillos på YouTube Music</small></span>
+  </a>
+</section>
+
+<style>
+.scene{background:var(--sheet);clip-path:polygon(0 2%,2% 0,38% 1.2%,71% 0,99% 1.5%,100% 97%,97.5% 100%,60% 98.8%,22% 100%,1% 98%);transform:rotate(-.5deg)}
+.scene svg{display:block;width:100%;height:auto}
+.bob{animation:bob 2.6s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.cloud{animation:drift 26s linear infinite alternate}
+.cloud.b{animation-duration:34s;animation-direction:alternate-reverse}
+@keyframes drift{to{transform:translateX(26px)}}
+.ends{display:grid;grid-template-columns:1fr auto 1fr;align-items:end;gap:10px;margin-top:12px}
+.ends div:last-child{text-align:right}
+.ends b{display:block;font-family:var(--display);font-weight:400;font-size:clamp(1rem,4.6vw,1.35rem);line-height:1.05;white-space:nowrap}
+.ends span{font-family:var(--mono);font-size:.82rem;font-variant-numeric:tabular-nums}
+.ends .mid{font-family:var(--mono);font-size:.82rem;text-align:center;background:var(--butter);padding:3px 10px;transform:rotate(1.5deg)}
+</style>
+<section aria-label="Flyruten">
+  <div class="scene">
+    <svg viewBox="0 0 720 340" role="img" aria-labelledby="scene-title">
+      <title id="scene-title">Et lite papirfly på vei fra Paris til San Francisco</title>
+      <defs>
+        <pattern id="dots" width="8" height="8" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.5" fill="#e79a1c"/></pattern>
+        <pattern id="inkdots" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(20)"><circle cx="2" cy="2" r="1.2" fill="#1c1836"/></pattern>
+        <path id="heart" d="M0-3C-2-8-9-7-9-1.5C-9 4-2.5 7 0 10.5C2.5 7 9 4 9-1.5C9-7 2-8 0-3Z"/>
+        <clipPath id="sunclip"><rect x="0" y="0" width="720" height="272"/></clipPath>
+      </defs>
+      <g clip-path="url(#sunclip)">
+        <circle cx="360" cy="272" r="150" fill="#ffc94a"/>
+        <circle cx="360" cy="272" r="150" fill="url(#dots)" opacity=".55"/>
+      </g>
+      <g class="cloud" fill="#fffdf6"><ellipse cx="150" cy="78" rx="46" ry="15"/><ellipse cx="128" cy="68" rx="22" ry="14"/><ellipse cx="166" cy="62" rx="26" ry="17"/></g>
+      <g class="cloud b" fill="#fffdf6"><ellipse cx="560" cy="110" rx="52" ry="15"/><ellipse cx="540" cy="98" rx="24" ry="15"/><ellipse cx="582" cy="96" rx="22" ry="13"/></g>
+      <path d="M0 276 L46 268 L98 274 L170 266 L240 275 L318 269 L402 277 L480 268 L556 274 L628 266 L690 273 L720 268 L720 340 L0 340Z" fill="#7b4a70"/>
+      <path d="M0 300 L80 294 L190 302 L300 295 L430 303 L540 296 L650 302 L720 296 L720 340 L0 340Z" fill="url(#inkdots)" opacity=".5"/>
+      <!-- Paris: a cut-paper tower -->
+      <g fill="#1c1836" transform="translate(-30 0)">
+        <path d="M78 176 L84 176 L90 226 L104 272 L92 272 L86 250 L76 250 L70 272 L58 272 L72 226Z"/>
+        <rect x="68" y="222" width="26" height="5"/><rect x="72" y="198" width="18" height="4"/><rect x="80" y="164" width="2" height="14"/>
+      </g>
+      <!-- San Francisco: a cut-paper bridge -->
+      <g fill="#ff3b86" transform="translate(30 0)">
+        <rect x="602" y="196" width="9" height="76"/><rect x="672" y="196" width="9" height="76"/>
+        <rect x="570" y="246" width="150" height="6"/>
+        <rect x="600" y="210" width="13" height="4"/><rect x="670" y="210" width="13" height="4"/>
+      </g>
+      <path transform="translate(30 0)" d="M570 240 Q590 236 606 198 Q641 262 676 198 Q694 236 720 242" fill="none" stroke="#ff3b86" stroke-width="3"/>
+      <path id="route" d="M134 226 Q360 -60 586 226" fill="none" stroke="#1c1836" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 10"/>
+      <g id="hearts"></g>
+      <g id="plane" transform="translate(134 226) rotate(-24)">
+        <g class="bob">
+          <polygon points="-2,-9 12,-9 3,-25 -9,-25" fill="#7b4a70"/>
+          <polygon points="-34,-4 -46,-26 -31,-26 -17,-4" fill="#1c1836"/>
+          <rect x="-40" y="-12" width="80" height="24" rx="12" fill="#ff3b86"/>
+          <polygon points="-6,3 13,3 -4,28 -19,28" fill="#1c1836"/>
+          <circle cx="-19" cy="-3" r="2.8" fill="#fbf4e4"/><circle cx="-9" cy="-3" r="2.8" fill="#fbf4e4"/><circle cx="1" cy="-3" r="2.8" fill="#fbf4e4"/>
+          <circle cx="22" cy="-3" r="1.8" fill="#1c1836"/><circle cx="31" cy="-3" r="1.8" fill="#1c1836"/>
+          <path d="M23.5 2 Q26.5 5.5 29.5 2" fill="none" stroke="#1c1836" stroke-width="1.6" stroke-linecap="round"/>
+          <circle cx="17" cy="3.5" r="3" fill="#ffc94a"/>
+          <use href="#heart" transform="translate(-36 -19) scale(.5)" fill="#ffc94a"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <div class="ends">
+    <div><b>Paris</b><span>CDG · <span id="end-dep">10:10</span></span></div>
+    <span class="mid" id="pct">0 % av veien</span>
+    <div><b>San Francisco</b><span>SFO · <span id="end-arr">12:03</span></span></div>
+  </div>
+</section>
+
+<style>
+.steps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.steps li{font-family:var(--mono);font-size:.72rem;letter-spacing:.03em;text-transform:uppercase;text-align:center;padding:9px 4px;border:2px solid var(--ink);background:transparent;overflow-wrap:anywhere}
+.steps li.done{background:var(--ink);color:var(--sheet)}
+.steps li.now{background:var(--pink);color:var(--ink);font-weight:500;transform:rotate(-2deg) scale(1.04)}
+</style>
+<ol class="steps" id="steps" aria-label="Reisens etapper">
+  <li data-i18n="s0">Innsjekk</li>
+  <li data-i18n="s1">Om bord</li>
+  <li data-i18n="s2">I lufta</li>
+  <li data-i18n="s3">Framme</li>
+</ol>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:16px}
+.card{background:var(--sheet);padding:18px 20px 20px;display:flex;flex-direction:column;gap:6px;min-width:0}
+.card:nth-child(1){clip-path:polygon(0 3%,4% 0,96% 2%,100% 8%,99% 96%,95% 100%,3% 98%);transform:rotate(.6deg)}
+.card:nth-child(2){clip-path:polygon(1% 0,97% 1%,100% 5%,98% 100%,5% 98%,0 94%);transform:rotate(-.8deg);background:var(--ink);color:var(--sheet)}
+.card:nth-child(3){clip-path:polygon(0 4%,3% 0,99% 1%,100% 95%,96% 100%,2% 99%);transform:rotate(-.4deg)}
+.card:nth-child(4){clip-path:polygon(2% 0,100% 3%,99% 97%,97% 100%,0 98%,1% 6%);transform:rotate(.9deg);background:var(--butter)}
+.card h2{font-family:var(--mono);font-weight:500;font-size:.76rem;letter-spacing:.08em;text-transform:uppercase}
+.big{font-family:var(--display);font-size:clamp(1.7rem,7vw,2.3rem);line-height:1.05;text-wrap:balance}
+.card:nth-child(2) .big{color:var(--pink)}
+.small{font-size:.92rem}
+.meter{height:20px;border:2px solid var(--ink);border-radius:999px;overflow:hidden;background:var(--paper);margin-top:4px}
+.meter i{display:block;height:100%;width:0;background-color:var(--pink);background-image:radial-gradient(var(--ink) 1.2px,transparent 1.5px);background-size:7px 7px;transition:width 1s linear}
+.clocks{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.clocks span{display:block;font-size:.86rem}
+</style>
+<section class="cards" aria-label="Status">
+  <article class="card">
+    <h2 data-i18n="c1">Akkurat nå, omtrent</h2>
+    <p class="big" id="where">Paris, med begge beina på bakken</p>
+    <p class="small" id="where-sub">8 962 km igjen til San Francisco</p>
+    <p class="small" id="where-live" hidden></p>
+  </article>
+  <article class="card">
+    <h2 id="count-label">Avgang om</h2>
+    <p class="big mono" id="count">4 t 07 min</p>
+    <p class="small" id="count-sub">Avgang 10:10 fra gate L46</p>
+  </article>
+  <article class="card">
+    <h2 data-i18n="c3">Savnometer</h2>
+    <p class="big" id="miss">Ingen savn ennå, bare sommerfugler</p>
+    <div class="meter" aria-hidden="true"><i id="meter"></i></div>
+    <p class="small"><strong id="km">0</strong> <span data-i18n="kmfrom">km unna Paris</span></p>
+  </article>
+  <article class="card">
+    <h2 data-i18n="c4">Klokka er</h2>
+    <div class="clocks">
+      <div><p class="big mono" id="clock-par">06:03</p><span>Paris</span></div>
+      <div><p class="big mono" id="clock-sfo">21:03</p><span>San Francisco</span></div>
+    </div>
+  </article>
+</section>
+
+<style>
+.ticket{background:var(--sheet);border:2px solid var(--ink);border-radius:14px;display:grid;grid-template-columns:1fr auto;position:relative}
+.ticket dl{margin:0;padding:20px;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:16px 18px}
+.ticket dt{font-family:var(--mono);font-size:.7rem;letter-spacing:.08em;text-transform:uppercase;color:var(--plum)}
+.ticket dd{margin:2px 0 0;font-family:var(--mono);font-weight:500;font-size:1.15rem;font-variant-numeric:tabular-nums}
+.ticket dd small{display:block;font-weight:400;font-size:.74rem;color:var(--plum)}
+.stub{border-left:2px dashed var(--ink);padding:20px 18px;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:8px;background:var(--pink);border-radius:0 12px 12px 0}
+.stub svg{width:44px;height:44px}
+.stub span{font-family:var(--display);font-size:1.5rem;line-height:1;writing-mode:vertical-rl;letter-spacing:.04em}
+@media (max-width:460px){.ticket{grid-template-columns:1fr}.stub{flex-direction:row;border-left:0;border-top:2px dashed var(--ink);border-radius:0 0 12px 12px;padding:12px}.stub span{writing-mode:horizontal-tb}.stub svg{width:28px;height:28px}}
+</style>
+<section class="ticket" aria-label="Billetten">
+  <dl>
+    <div><dt data-i18n="t1">Fly</dt><dd>AF080<small>Air France</small></dd></div>
+    <div><dt data-i18n="t2">Terminal</dt><dd>2E<small>Paris Charles de Gaulle</small></dd></div>
+    <div><dt data-i18n="t3">Innsjekk</dt><dd>8-9<small data-i18n="t3s">skranke</small></dd></div>
+    <div><dt>Gate</dt><dd id="t-gate">L46</dd></div>
+    <div><dt data-i18n="t5">Avgang</dt><dd><span id="t-dep">10:10</span><small data-i18n="t5s">Paris-tid</small></dd></div>
+    <div><dt data-i18n="t6">Ankomst</dt><dd><span id="t-arr">12:03</span><small data-i18n="t6s">San Francisco-tid, rutetid 12:55</small></dd></div>
+  </dl>
+  <div class="stub" aria-hidden="true">
+    <svg viewBox="-12 -12 24 26"><use href="#heart" fill="#1c1836"/></svg>
+    <span>BEIBI</span>
+  </div>
+</section>
+
+<style>
+.nudge{display:flex;flex-wrap:wrap;align-items:center;gap:10px;font-size:.92rem}
+.nudge button{font-family:var(--mono);font-size:.8rem;background:var(--sheet);border:2px solid var(--ink);border-radius:999px;padding:5px 12px}
+.nudge button:hover{background:var(--butter)}
+.note{font-size:.86rem;color:var(--plum);max-width:44em;display:flex;flex-direction:column;gap:8px}
+.note a{color:inherit}
+</style>
+<section class="nudge" id="nudge" aria-label="Juster avgangstid">
+  <strong data-i18n="n0">Forsinket eller tidlig ute?</strong>
+  <button type="button" id="nudge-minus" data-i18n="n1">5 min tidligere</button>
+  <button type="button" id="nudge-plus" data-i18n="n2">5 min senere</button>
+  <button type="button" id="nudge-reset" data-i18n="n3">Nullstill</button>
+  <span class="mono" id="nudge-state"></span>
+</section>
+
+<footer class="note">
+  <p data-i18n="f1">Posisjonen kommer fra frivillige ADS-B-mottakere når flyet er innen rekkevidde. Over hav og is er det hull i dekningen, og da regnes posisjonen ut fra siste kjente fart og den korteste veien til San Francisco. Avgangstid og gate er fra rutetabellen og kan endre seg, så stol mest på tavla på flyplassen.</p>
+  <p><span data-i18n="f3">Posisjonsdata:</span> <a href="https://adsb.lol">adsb.lol</a>, <a href="https://airplanes.live">airplanes.live</a>, <a href="https://adsb.fi">adsb.fi</a>. <span data-i18n="f2">Med et kjærlig nikk til deLillos.</span> <span data-i18n="f4">En Butter Bot fra</span> <a href="https://btrbot.com">btrbot.com</a>.</p>
+</footer>
+
+</main>
+<script src="app.js"></script>
+</body>
+</html>

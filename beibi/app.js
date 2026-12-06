@@ -1,60 +1,60 @@
-/* Beibi-intel: what it is like in San Francisco right now, next to home.
+/* Beibi-intel: what it is like in Silicon Valley (Palo Alto) right now, next to home in Stange.
    Plain JS, no dependencies. Clocks come from the browser, weather and sun
    times from Open-Meteo (free, no key, allows browser requests). */
 (function(){
   var MIN=60000, HOUR=3600000, DAY=86400000;
   // off, rise and set are fallbacks for December, used only until the weather service answers.
   var P={
-    sf:{tz:'America/Los_Angeles',lat:37.7749,lon:-122.4194,off:-8,rise:[7,11],set:[16,51]},
-    home:{tz:'Europe/Oslo',lat:59.9139,lon:10.7522,off:1,rise:[9,0],set:[15,15]}
+    away:{tz:'America/Los_Angeles',lat:37.4419,lon:-122.1430,off:-8,rise:[7,9],set:[16,51]},
+    home:{tz:'Europe/Oslo',lat:60.7167,lon:11.1833,off:1,rise:[9,6],set:[15,6]}
   };
   var SKY={day:'#fbf4e4',dusk:'#ffc7d9',night:'#1c1836'};
-  var lang='no', wx={sf:null,home:null}, wxAt=0, wxTried=false;
+  var lang='no', wx={away:null,home:null}, wxAt=0, wxTried=false;
   try{ lang=localStorage.getItem('beibi-lang')||'no'; }catch(e){}
   if(lang!=='no'&&lang!=='en') lang='no';
 
   var T={
     no:{
-      loc:'nb-NO',tag:'Beibi-intel · San Francisco',song:'Sett på sangen',songs:'deLillos på YouTube Music',
-      head:'Min <em>beibi</em> er i San Francisco',there:'Hos beibi',home:'Hjemme',
-      callT:'Kan vi ringe?',wxT:'Været hos beibi nå',jackT:'Jakke-o-meter',sunT:'Dagslys i dag',fcT:'De neste dagene i San Francisco',
+      loc:'nb-NO',tag:'Beibi-intel · Silicon Valley',song:'Sett på sangen',songs:'deLillos på YouTube Music',
+      head:'Min <em>beibi</em> er i Silicon Valley',there:'Hos beibi',home:'Hjemme',
+      callT:'Kan vi ringe?',wxT:'Været hos beibi nå',jackT:'Jakke-o-meter',sunT:'Dagslys i dag',fcT:'De neste dagene i Palo Alto',
       f1:'Vær, temperatur og soltider kommer fra',f1b:', og hentes på nytt hvert kvarter.',f2:'Med et kjærlig nikk til deLillos.',f4:'En Butter Bot fra',
       pill:['Natt hos beibi','Morgen hos beibi','Formiddag hos beibi','Lunsjtid hos beibi','Ettermiddag hos beibi','Kveld hos beibi','Sent hos beibi'],
-      sub:['Beibi sover, forhåpentligvis. Jetlag kan ha andre planer.','Morgen ved bukta. Første kaffe er trolig på vei.','Formiddag i San Francisco. Tåka letter, eller later som.','Lunsjtid. Kanskje en burrito i Mission.','Ettermiddag i bakkene. Byen er bratt, og beina merker det.','Kveld ved Stillehavet, med noe godt på tallerkenen.','Sent hos beibi. Snart natta.'],
+      sub:['Beibi sover, forhåpentligvis. Jetlag kan ha andre planer.','Morgen i dalen. Første kaffe er trolig på vei.','Formiddag i Silicon Valley. Sola står på, som den pleier.','Lunsjtid. Kanskje en taco i sola.','Ettermiddag blant palmer og startups.','Kveld i dalen, med noe godt på tallerkenen.','Sent hos beibi. Snart natta.'],
       behind:function(h){return h===0?'Beibi og vi har samme klokkeslett':'Beibi ligger '+Math.abs(h)+' timer '+(h>0?'bak':'foran')+' oss';},
       callYes:'Ja, ring nå!',callSleep:'Vent litt. Beibi sover.',callSoon:'Snart. Beibi våkner.',callLate:'Litt sent hos beibi nå.',callHome:'Hjemme er det natt. Send en melding.',
-      callUntil:function(a,b){return 'Vinduet er åpent til kl. '+a+' i Oslo ('+b+' i San Francisco).';},
-      callNext:function(a,b,d){return 'Neste vindu åpner kl. '+a+' i Oslo ('+b+' i San Francisco), om '+d+'.';},
+      callUntil:function(a,b){return 'Vinduet er åpent til kl. '+a+' hjemme ('+b+' hos beibi).';},
+      callNext:function(a,b,d){return 'Neste vindu åpner kl. '+a+' hjemme ('+b+' hos beibi), om '+d+'.';},
       wx:{clear:'Klart',mostly:'Stort sett klart',partly:'Delvis skyet',cloud:'Overskyet',fog:'Tåke',drizzle:'Yr',rain:'Regn',snow:'Snø',showers:'Regnbyger',storm:'Torden'},
       feels:function(a,w,h){return 'Føles som '+a+'°, vind '+w+' m/s, luftfuktighet '+h+' %';},
-      cmp:function(d){return d===0?'Akkurat like varmt som i Oslo.':Math.abs(d)+(Math.abs(d)===1?' grad ':' grader ')+(d>0?'varmere':'kaldere')+' enn i Oslo.';},
-      jack:{rain:['Regnjakke','Det regner, eller kommer til å gjøre det.'],fog:['Lag på lag','Tåka er inne, og den biter mer enn gradestokken sier.'],hot:['T-skjorte holder','Varmt nok til å la jakka ligge.'],mild:['Lett jakke','Fint i sola, friskt i skyggen.'],cool:['Jakke, og et lag til','Typisk San Francisco: ta med mer enn du tror.'],cold:['Jakke og skjerf','Kaldt til California å være.']},
-      sunMore:function(d){return 'Beibi har '+d+' mer dagslys enn Oslo';},sunLess:function(d){return 'Beibi har '+d+' mindre dagslys enn Oslo';},
+      cmp:function(d){return d===0?'Akkurat like varmt som i Stange.':Math.abs(d)+(Math.abs(d)===1?' grad ':' grader ')+(d>0?'varmere':'kaldere')+' enn i Stange.';},
+      jack:{rain:['Regnjakke','Det regner, eller kommer til å gjøre det.'],fog:['Lag på lag','Tåka er inne, og den biter mer enn gradestokken sier.'],hot:['T-skjorte holder','Varmt nok til å la jakka ligge.'],mild:['Lett jakke','Fint i sola, friskt i skyggen.'],cool:['Jakke, og et lag til','Fint på dagen, kjølig så snart sola går ned.'],cold:['Jakke og skjerf','Kaldt til California å være.']},
+      sunMore:function(d){return 'Beibi har '+d+' mer dagslys enn Stange';},sunLess:function(d){return 'Beibi har '+d+' mindre dagslys enn Stange';},
       sunLine:function(a,b,d){return 'Sol opp '+a+', ned '+b+' · '+d;},
-      today:'I dag',rain:function(p){return p+' %';},osl:function(t){return 'Oslo '+t+'°';},
-      fcNote:'Høyeste og laveste temperatur, sjanse for regn i prosent, og Oslo til sammenligning.',
+      today:'I dag',rain:function(p){return p+' %';},osl:function(t){return 'Stange '+t+'°';},
+      fcNote:'Høyeste og laveste temperatur, sjanse for regn i prosent, og Stange til sammenligning.',
       noWx:'Fikk ikke tak i været',noWxSub:'Klokkene går uansett. Prøver igjen om litt.',
       stamp:function(c){return 'Sist hentet kl. '+c+'.';},h_:' t ',m_:' min'
     },
     en:{
-      loc:'en-GB',tag:'Baby intel · San Francisco',song:'Put the song on',songs:'deLillos on YouTube Music',
-      head:'My <em>baby</em> is in San Francisco',there:'With baby',home:'At home',
-      callT:'Can we call?',wxT:'Weather with baby now',jackT:'Jacket-o-meter',sunT:'Daylight today',fcT:'The next days in San Francisco',
+      loc:'en-GB',tag:'Baby intel · Silicon Valley',song:'Put the song on',songs:'deLillos on YouTube Music',
+      head:'My <em>baby</em> is in Silicon Valley',there:'With baby',home:'At home',
+      callT:'Can we call?',wxT:'Weather with baby now',jackT:'Jacket-o-meter',sunT:'Daylight today',fcT:'The next days in Palo Alto',
       f1:'Weather, temperature and sun times come from',f1b:', refreshed every quarter of an hour.',f2:'With a fond nod to deLillos and "Min beibi dro avsted".',f4:'A Butter Bot from',
       pill:['Night with baby','Morning with baby','Late morning with baby','Lunchtime with baby','Afternoon with baby','Evening with baby','Late with baby'],
-      sub:['Baby is asleep, hopefully. Jet lag may have other plans.','Morning by the bay. The first coffee is probably on its way.','Late morning in San Francisco. The fog is lifting, or pretending to.','Lunchtime. Possibly a burrito in the Mission.','Afternoon on the hills. The city is steep, and the legs can tell.','Evening by the Pacific, with something good on the plate.','Late with baby. Nearly bedtime.'],
+      sub:['Baby is asleep, hopefully. Jet lag may have other plans.','Morning in the valley. The first coffee is probably on its way.','Late morning in Silicon Valley. The sun is out, as usual.','Lunchtime. Possibly a taco in the sun.','Afternoon among palm trees and startups.','Evening in the valley, with something good on the plate.','Late with baby. Nearly bedtime.'],
       behind:function(h){return h===0?'Baby and home are on the same time':'Baby is '+Math.abs(h)+' hours '+(h>0?'behind':'ahead of')+' home';},
       callYes:'Yes, call now!',callSleep:'Hold on. Baby is asleep.',callSoon:'Soon. Baby is waking up.',callLate:'A bit late for baby now.',callHome:'It is night at home. Send a message.',
-      callUntil:function(a,b){return 'The window is open until '+a+' in Oslo ('+b+' in San Francisco).';},
-      callNext:function(a,b,d){return 'The next window opens at '+a+' in Oslo ('+b+' in San Francisco), in '+d+'.';},
+      callUntil:function(a,b){return 'The window is open until '+a+' at home ('+b+' with baby).';},
+      callNext:function(a,b,d){return 'The next window opens at '+a+' at home ('+b+' with baby), in '+d+'.';},
       wx:{clear:'Clear',mostly:'Mostly clear',partly:'Partly cloudy',cloud:'Overcast',fog:'Fog',drizzle:'Drizzle',rain:'Rain',snow:'Snow',showers:'Showers',storm:'Thunder'},
       feels:function(a,w,h){return 'Feels like '+a+'°, wind '+w+' m/s, humidity '+h+'%';},
-      cmp:function(d){return d===0?'Exactly as warm as Oslo.':Math.abs(d)+(Math.abs(d)===1?' degree ':' degrees ')+(d>0?'warmer':'colder')+' than Oslo.';},
-      jack:{rain:['Rain jacket','It is raining, or about to.'],fog:['Layers on layers','The fog is in, and it bites harder than the thermometer says.'],hot:['A T-shirt will do','Warm enough to leave the jacket behind.'],mild:['Light jacket','Lovely in the sun, brisk in the shade.'],cool:['Jacket, plus one more layer','Classic San Francisco: bring more than you think.'],cold:['Jacket and scarf','Cold, for California.']},
-      sunMore:function(d){return 'Baby gets '+d+' more daylight than Oslo';},sunLess:function(d){return 'Baby gets '+d+' less daylight than Oslo';},
+      cmp:function(d){return d===0?'Exactly as warm as Stange.':Math.abs(d)+(Math.abs(d)===1?' degree ':' degrees ')+(d>0?'warmer':'colder')+' than Stange.';},
+      jack:{rain:['Rain jacket','It is raining, or about to.'],fog:['Layers on layers','The fog is in, and it bites harder than the thermometer says.'],hot:['A T-shirt will do','Warm enough to leave the jacket behind.'],mild:['Light jacket','Lovely in the sun, brisk in the shade.'],cool:['Jacket, plus one more layer','Fine by day, chilly as soon as the sun goes down.'],cold:['Jacket and scarf','Cold, for California.']},
+      sunMore:function(d){return 'Baby gets '+d+' more daylight than Stange';},sunLess:function(d){return 'Baby gets '+d+' less daylight than Stange';},
       sunLine:function(a,b,d){return 'Sun up '+a+', down '+b+' · '+d;},
-      today:'Today',rain:function(p){return p+'%';},osl:function(t){return 'Oslo '+t+'°';},
-      fcNote:'Highest and lowest temperature, chance of rain in per cent, and Oslo for comparison.',
+      today:'Today',rain:function(p){return p+'%';},osl:function(t){return 'Stange '+t+'°';},
+      fcNote:'Highest and lowest temperature, chance of rain in per cent, and Stange for comparison.',
       noWx:'Could not reach the weather',noWxSub:'The clocks keep going anyway. Trying again shortly.',
       stamp:function(c){return 'Last fetched at '+c+'.';},h_:' h ',m_:' min'
     }
@@ -99,7 +99,7 @@
   }
   function loadWx(){
     var get=function(k){return fetch(url(P[k])).then(function(r){if(!r.ok) throw 0; return r.json();}).then(function(j){var w=parseWx(j); if(w) wx[k]=w; return !!w;}).catch(function(){return false;});};
-    Promise.all([get('sf'),get('home')]).then(function(ok){ wxTried=true; if(ok[0]) wxAt=Date.now(); renderWx(); render(); });
+    Promise.all([get('away'),get('home')]).then(function(ok){ wxTried=true; if(ok[0]) wxAt=Date.now(); renderWx(); render(); });
   }
 
   /* ---- sun and sky ---- */
@@ -124,7 +124,7 @@
 
   /* ---- calling window: 08 to 22 in both places ---- */
   function awake(ts,tz){var h=hourIn(ts,tz); return h>=8&&h<22;}
-  function both(ts){return awake(ts,P.sf.tz)&&awake(ts,P.home.tz);}
+  function both(ts){return awake(ts,P.away.tz)&&awake(ts,P.home.tz);}
   function callInfo(now){
     var ok=both(now), step=5*MIN, t0=Math.ceil(now/step)*step, i;
     for(i=0;i<600;i++){ if(both(t0+i*step)!==ok) return {ok:ok,at:t0+i*step}; }
@@ -140,16 +140,16 @@
     $('lang-en').setAttribute('aria-pressed',String(lang==='en'));
   }
   function render(){
-    var t=T[lang], now=Date.now(), h=hourIn(now,P.sf.tz);
+    var t=T[lang], now=Date.now(), h=hourIn(now,P.away.tz);
     var slot=h<6?0:h<9?1:h<12?2:h<14?3:h<18?4:h<22?5:6;
     $('pill').textContent=t.pill[slot]; $('subline').textContent=t.sub[slot];
-    ['sf','home'].forEach(function(k){
+    ['away','home'].forEach(function(k){
       var tz=P[k].tz;
       $(k+'-clock').textContent=clock(now,tz);
       $(k+'-date').textContent=new Intl.DateTimeFormat(t.loc,{weekday:'long',day:'numeric',month:'long',timeZone:tz}).format(now);
       paintSky(k,now);
     });
-    $('behind').textContent=t.behind(Math.round((wall(now,P.home.tz)-wall(now,P.sf.tz))/HOUR));
+    $('behind').textContent=t.behind(Math.round((wall(now,P.home.tz)-wall(now,P.away.tz))/HOUR));
 
     var c=callInfo(now), box=$('call'), big, sub='';
     if(c.ok) big=t.callYes;
@@ -157,14 +157,14 @@
     else if(h<6||h>=23) big=t.callSleep;
     else if(h>=22) big=t.callLate;
     else big=t.callHome;
-    if(c.at) sub=c.ok?t.callUntil(clock(c.at,P.home.tz),clock(c.at,P.sf.tz)):t.callNext(clock(c.at,P.home.tz),clock(c.at,P.sf.tz),dur(c.at-now,t));
+    if(c.at) sub=c.ok?t.callUntil(clock(c.at,P.home.tz),clock(c.at,P.away.tz)):t.callNext(clock(c.at,P.home.tz),clock(c.at,P.away.tz),dur(c.at-now,t));
     box.className=c.ok?'call yes':'call';
     if($('call-big').textContent!==big) $('call-big').textContent=big;
     if($('call-sub').textContent!==sub) $('call-sub').textContent=sub;
   }
   function renderWx(){
-    var t=T[lang], s=wx.sf, o=wx.home, now=Date.now();
-    ['sf','home'].forEach(function(k){
+    var t=T[lang], s=wx.away, o=wx.home, now=Date.now();
+    ['away','home'].forEach(function(k){
       var w=wx[k], el=$(k+'-temp'); el.textContent='';
       if(!w){ el.innerHTML='&nbsp;'; return; }
       el.appendChild(document.createTextNode(deg(w.temp)+'° '));
@@ -190,7 +190,7 @@
       bar.style.marginLeft=(r/24*100).toFixed(1)+'%'; bar.style.width=(Math.max(0,e-r)/24*100).toFixed(1)+'%';
       return light;
     };
-    var ls=line('sf',s), lo=line('home',o);
+    var ls=line('away',s), lo=line('home',o);
     if(ls!==null&&lo!==null) $('sun-big').textContent=ls>=lo?t.sunMore(dur(ls-lo,t)):t.sunLess(dur(lo-ls,t));
 
     var list=$('days'), byDate={}; list.textContent='';

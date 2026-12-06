@@ -1,11 +1,11 @@
-/* Beibi-intel: what it is like in Silicon Valley (Palo Alto) right now, next to home in Stange.
+/* Beibi-intel: what it is like in Silicon Valley (San Jose) right now, next to home in Stange.
    Plain JS, no dependencies. Clocks come from the browser, weather and sun
    times from Open-Meteo (free, no key, allows browser requests). */
 (function(){
   var MIN=60000, HOUR=3600000, DAY=86400000;
   // off, rise and set are fallbacks for December, used only until the weather service answers.
   var P={
-    away:{tz:'America/Los_Angeles',lat:37.4419,lon:-122.1430,off:-8,rise:[7,9],set:[16,51]},
+    away:{tz:'America/Los_Angeles',lat:37.41,lon:-121.95,off:-8,rise:[7,9],set:[16,51]},
     home:{tz:'Europe/Oslo',lat:60.7167,lon:11.1833,off:1,rise:[9,6],set:[15,6]}
   };
   var SKY={day:'#fbf4e4',dusk:'#ffc7d9',night:'#1c1836'};
@@ -17,7 +17,7 @@
     no:{
       loc:'nb-NO',tag:'Beibi-intel · Silicon Valley',song:'Sett på sangen',songs:'deLillos på YouTube Music',
       head:'Min <em>beibi</em> er i Silicon Valley',there:'Hos beibi',home:'Hjemme',
-      callT:'Kan vi ringe?',wxT:'Været hos beibi nå',jackT:'Jakke-o-meter',sunT:'Dagslys i dag',fcT:'De neste dagene i Palo Alto',
+      callT:'Kan vi ringe?',wxT:'Været hos beibi nå',jackT:'Jakke-o-meter',sunT:'Dagslys i dag',fcT:'De neste dagene i San Jose',
       f1:'Vær, temperatur og soltider kommer fra',f1b:', og hentes på nytt hvert kvarter.',f2:'Med et kjærlig nikk til deLillos.',f4:'En Butter Bot fra',
       pill:['Natt hos beibi','Morgen hos beibi','Formiddag hos beibi','Lunsjtid hos beibi','Ettermiddag hos beibi','Kveld hos beibi','Sent hos beibi'],
       sub:['Beibi sover, forhåpentligvis. Jetlag kan ha andre planer.','Morgen i dalen. Første kaffe er trolig på vei.','Formiddag i Silicon Valley. Sola står på, som den pleier.','Lunsjtid. Kanskje en taco i sola.','Ettermiddag blant palmer og startups.','Kveld i dalen, med noe godt på tallerkenen.','Sent hos beibi. Snart natta.'],
@@ -39,7 +39,7 @@
     en:{
       loc:'en-GB',tag:'Baby intel · Silicon Valley',song:'Put the song on',songs:'deLillos on YouTube Music',
       head:'My <em>baby</em> is in Silicon Valley',there:'With baby',home:'At home',
-      callT:'Can we call?',wxT:'Weather with baby now',jackT:'Jacket-o-meter',sunT:'Daylight today',fcT:'The next days in Palo Alto',
+      callT:'Can we call?',wxT:'Weather with baby now',jackT:'Jacket-o-meter',sunT:'Daylight today',fcT:'The next days in San Jose',
       f1:'Weather, temperature and sun times come from',f1b:', refreshed every quarter of an hour.',f2:'With a fond nod to deLillos and "Min beibi dro avsted".',f4:'A Butter Bot from',
       pill:['Night with baby','Morning with baby','Late morning with baby','Lunchtime with baby','Afternoon with baby','Evening with baby','Late with baby'],
       sub:['Baby is asleep, hopefully. Jet lag may have other plans.','Morning in the valley. The first coffee is probably on its way.','Late morning in Silicon Valley. The sun is out, as usual.','Lunchtime. Possibly a taco in the sun.','Afternoon among palm trees and startups.','Evening in the valley, with something good on the plate.','Late with baby. Nearly bedtime.'],

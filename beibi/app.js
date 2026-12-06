@@ -1,224 +1,220 @@
-/* Beibi-tracker: AF080 Paris to San Francisco, Saturday 5 December 2026.
-   Plain JS, no dependencies. Position comes from community ADS-B feeds when
-   the plane is in range, and from the timetable and a great circle when not.
-   The feeds do not allow browser requests, so a GitHub workflow polls them
-   (.github/workflows/beibi-poll.yml) and this page reads its status file. */
+/* Beibi-intel: what it is like in San Francisco right now, next to home.
+   Plain JS, no dependencies. Clocks come from the browser, weather and sun
+   times from Open-Meteo (free, no key, allows browser requests). */
 (function(){
-  var MIN=60000, HOUR=3600000, DEP0=Date.UTC(2026,11,5,9,10), ARR0=Date.UTC(2026,11,5,20,3), KM=8962;
-  var CDG=[49.0097,2.5479], SFO=[37.6213,-122.3790];
-  // status.json on the beibi-data branch: the API copy is fresher, the raw copy is the fallback.
-  var STATUS_API='https://api.github.com/repos/mctar/btrbot.com/contents/status.json?ref=beibi-data';
-  var STATUS_RAW='https://raw.githubusercontent.com/mctar/btrbot.com/beibi-data/status.json';
-  var lang='no', nudge=0, gate='L46', raw=null;
-  try{ lang=localStorage.getItem('beibi-lang')||'no'; nudge=parseInt(localStorage.getItem('beibi-nudge')||'0',10)||0; }catch(e){}
+  var MIN=60000, HOUR=3600000, DAY=86400000;
+  // off, rise and set are fallbacks for December, used only until the weather service answers.
+  var P={
+    sf:{tz:'America/Los_Angeles',lat:37.7749,lon:-122.4194,off:-8,rise:[7,11],set:[16,51]},
+    home:{tz:'Europe/Oslo',lat:59.9139,lon:10.7522,off:1,rise:[9,0],set:[15,15]}
+  };
+  var SKY={day:'#fbf4e4',dusk:'#ffc7d9',night:'#1c1836'};
+  var lang='no', wx={sf:null,home:null}, wxAt=0, wxTried=false;
+  try{ lang=localStorage.getItem('beibi-lang')||'no'; }catch(e){}
   if(lang!=='no'&&lang!=='en') lang='no';
 
   var T={
     no:{
-      tag:'AF080 · Paris til San Francisco · lør 5. des',
-      s0:'Innsjekk',s1:'Om bord',s2:'I lufta',s3:'Framme',
-      c1:'Akkurat nå, omtrent',c3:'Savnometer',c4:'Klokka er',kmfrom:'km unna Paris',
-      t1:'Fly',t2:'Terminal',t3:'Innsjekk',t3s:'skranke',t5:'Avgang',t5s:'Paris-tid',t6:'Ankomst',t6s:'San Francisco-tid, rutetid 12:55',
-      n0:'Forsinket eller tidlig ute?',n1:'5 min tidligere',n2:'5 min senere',n3:'Nullstill',
-      f1:'Posisjonen kommer fra frivillige ADS-B-mottakere når flyet er innen rekkevidde. Over hav og is er det hull i dekningen, og da regnes posisjonen ut fra siste kjente fart og den korteste veien til San Francisco. Avgangstid og gate er fra rutetabellen og kan endre seg, så stol mest på tavla på flyplassen.',
-      f2:'Med et kjærlig nikk til deLillos.',f3:'Posisjonsdata:',f4:'En Butter Bot fra',
-      rLive:function(c){return 'På radaren, sist sett kl. '+c;},rGap:function(c){return 'Utenfor radardekning siden kl. '+c+'. Hjertet gjetter resten.';},
-      rGround:'Radaren ser flyet på bakken i Paris',rLanded:function(c){return 'Radaren så hjulene ta bakken kl. '+c+' San Francisco-tid';},
-      altspd:function(m,k){return 'Høyde '+m+' m, fart '+k+' km/t';},
-      cLate:'Skulle gått',cLateSub:'Står fortsatt på bakken i Paris',
-      song:'Sett på sangen',songs:'deLillos på YouTube Music',
-      liveAt:function(t){return 'Tider sjekket mot flystatus kl. '+t;},cancelled:'Flystatus melder at flyet er innstilt. Sjekk med Air France.',diverted:'Flystatus melder at flyet er omdirigert. Sjekk med Air France.',
-      scene:'Et lite papirfly på vei fra Paris til San Francisco',
-      h:{pre:'Min <em>beibi</em> drar snart avsted',board:'Min <em>beibi</em> går om bord',air:'Min <em>beibi</em> dro avsted',done:'Min <em>beibi</em> kom fram'},
-      pill:{pre:'Venter på avgang',checkin:'Innsjekk åpen',board:'Ombordstigning',taxi:'Ruller ut',late:'Venter på bakken',air:'I lufta',descent:'På vei ned',taxiin:'Ruller til gate',done:'Trygt framme'},
-      sub:{
-        pre:'Flyet står fortsatt pent på bakken i Paris. Ennå tid til en siste melding med altfor mange hjerter.',
-        checkin:'Innsjekken er åpen ved skranke 8-9 i terminal 2E. Kofferten først, kaffen etterpå.',
-        board:function(g){return 'Gate '+g+' kaller. Finn setet, fest beltet, send et kyss.';},
-        late:'Flyet står fortsatt på bakken i Paris. Litt ekstra tid til hjerter.',
-        taxi:'Dørene er lukket og flyet ruller ut mot rullebanen. Vink mot vest.',
-        air:'AF080 er i lufta og suser mot San Francisco. Hjertet følger med hele veien.',
-        descent:'Nedstigningen har begynt. Golden Gate ligger rett rundt hjørnet.',
-        taxiin:'Hjulene er nede og flyet ruller mot gaten. Snart er mobilen på igjen.',
-        done:'Hjulene er nede i San Francisco. Pust ut, beibi er trygt framme.'},
-      ground:'Paris, med begge beina på bakken',arrivedAt:'San Francisco, endelig',
-      left:function(k){return k+' km igjen til San Francisco';},leftDone:'Hele veien unnagjort',
-      pct:function(p){return p+' % av veien';},
-      cDep:'Avgang om',cArr:'Framme om',cDone:'Framme siden',
-      cDepSub:function(t,g){return 'Avgang '+t+' fra gate '+g;},cArrSub:function(t){return 'Ventet ankomst '+t+' lokal tid';},cDoneSub:function(d){return 'for '+d+' siden';},
-      miss:['Ingen savn ennå, bare sommerfugler','Savner litt allerede','Savner ganske mye','Savner veldig','Savner helt vilt','Langt borte, trygt framme'],
-      h_:' t ',m_:' min',s_:' s',loc:'nb-NO',
-      nudged:function(n){return 'Justert '+(n>0?'+':'')+n+' min';}
+      loc:'nb-NO',tag:'Beibi-intel · San Francisco',song:'Sett på sangen',songs:'deLillos på YouTube Music',
+      head:'Min <em>beibi</em> er i San Francisco',there:'Hos beibi',home:'Hjemme',
+      callT:'Kan vi ringe?',wxT:'Været hos beibi nå',jackT:'Jakke-o-meter',sunT:'Dagslys i dag',fcT:'De neste dagene i San Francisco',
+      f1:'Vær, temperatur og soltider kommer fra',f1b:', og hentes på nytt hvert kvarter.',f2:'Med et kjærlig nikk til deLillos.',f4:'En Butter Bot fra',
+      pill:['Natt hos beibi','Morgen hos beibi','Formiddag hos beibi','Lunsjtid hos beibi','Ettermiddag hos beibi','Kveld hos beibi','Sent hos beibi'],
+      sub:['Beibi sover, forhåpentligvis. Jetlag kan ha andre planer.','Morgen ved bukta. Første kaffe er trolig på vei.','Formiddag i San Francisco. Tåka letter, eller later som.','Lunsjtid. Kanskje en burrito i Mission.','Ettermiddag i bakkene. Byen er bratt, og beina merker det.','Kveld ved Stillehavet, med noe godt på tallerkenen.','Sent hos beibi. Snart natta.'],
+      behind:function(h){return h===0?'Beibi og vi har samme klokkeslett':'Beibi ligger '+Math.abs(h)+' timer '+(h>0?'bak':'foran')+' oss';},
+      callYes:'Ja, ring nå!',callSleep:'Vent litt. Beibi sover.',callSoon:'Snart. Beibi våkner.',callLate:'Litt sent hos beibi nå.',callHome:'Hjemme er det natt. Send en melding.',
+      callUntil:function(a,b){return 'Vinduet er åpent til kl. '+a+' i Oslo ('+b+' i San Francisco).';},
+      callNext:function(a,b,d){return 'Neste vindu åpner kl. '+a+' i Oslo ('+b+' i San Francisco), om '+d+'.';},
+      wx:{clear:'Klart',mostly:'Stort sett klart',partly:'Delvis skyet',cloud:'Overskyet',fog:'Tåke',drizzle:'Yr',rain:'Regn',snow:'Snø',showers:'Regnbyger',storm:'Torden'},
+      feels:function(a,w,h){return 'Føles som '+a+'°, vind '+w+' m/s, luftfuktighet '+h+' %';},
+      cmp:function(d){return d===0?'Akkurat like varmt som i Oslo.':Math.abs(d)+(Math.abs(d)===1?' grad ':' grader ')+(d>0?'varmere':'kaldere')+' enn i Oslo.';},
+      jack:{rain:['Regnjakke','Det regner, eller kommer til å gjøre det.'],fog:['Lag på lag','Tåka er inne, og den biter mer enn gradestokken sier.'],hot:['T-skjorte holder','Varmt nok til å la jakka ligge.'],mild:['Lett jakke','Fint i sola, friskt i skyggen.'],cool:['Jakke, og et lag til','Typisk San Francisco: ta med mer enn du tror.'],cold:['Jakke og skjerf','Kaldt til California å være.']},
+      sunMore:function(d){return 'Beibi har '+d+' mer dagslys enn Oslo';},sunLess:function(d){return 'Beibi har '+d+' mindre dagslys enn Oslo';},
+      sunLine:function(a,b,d){return 'Sol opp '+a+', ned '+b+' · '+d;},
+      today:'I dag',rain:function(p){return p+' %';},osl:function(t){return 'Oslo '+t+'°';},
+      fcNote:'Høyeste og laveste temperatur, sjanse for regn i prosent, og Oslo til sammenligning.',
+      noWx:'Fikk ikke tak i været',noWxSub:'Klokkene går uansett. Prøver igjen om litt.',
+      stamp:function(c){return 'Sist hentet kl. '+c+'.';},h_:' t ',m_:' min'
     },
     en:{
-      tag:'AF080 · Paris to San Francisco · Sat 5 Dec',
-      s0:'Check-in',s1:'Boarding',s2:'In the air',s3:'Arrived',
-      c1:'Right now, roughly',c3:'Miss-o-meter',c4:'The time is',kmfrom:'km from Paris',
-      t1:'Flight',t2:'Terminal',t3:'Check-in',t3s:'counter',t5:'Departure',t5s:'Paris time',t6:'Arrival',t6s:'San Francisco time, scheduled 12:55',
-      n0:'Running late or early?',n1:'5 min earlier',n2:'5 min later',n3:'Reset',
-      f1:'The position comes from volunteer ADS-B receivers whenever the plane is within range. Over sea and ice there are gaps in coverage, and then the position is worked out from the last known speed and the shortest path to San Francisco. Departure time and gate are from the timetable and may change, so trust the airport boards first.',
-      f2:'With a fond nod to deLillos and "Min beibi dro avsted".',f3:'Position data:',f4:'A Butter Bot from',
-      rLive:function(c){return 'On radar, last seen at '+c;},rGap:function(c){return 'Out of radar range since '+c+'. The heart is guessing the rest.';},
-      rGround:'Radar sees the plane on the ground in Paris',rLanded:function(c){return 'Radar saw the wheels touch down at '+c+' San Francisco time';},
-      altspd:function(m,k){return 'Altitude '+m+' m, speed '+k+' km/h';},
-      cLate:'Was due out',cLateSub:'Still on the ground in Paris',
-      song:'Put the song on',songs:'deLillos on YouTube Music',
-      liveAt:function(t){return 'Times checked against flight status at '+t;},cancelled:'Flight status reports the flight as cancelled. Check with Air France.',diverted:'Flight status reports the flight as diverted. Check with Air France.',
-      scene:'A little paper plane on its way from Paris to San Francisco',
-      h:{pre:'My <em>baby</em> is leaving soon',board:'My <em>baby</em> is boarding',air:'My <em>baby</em> took off',done:'My <em>baby</em> made it'},
-      pill:{pre:'Waiting to depart',checkin:'Check-in open',board:'Boarding',taxi:'Taxiing out',late:'Waiting on the ground',air:'In the air',descent:'Coming down',taxiin:'Taxiing to gate',done:'Safe and sound'},
-      sub:{
-        pre:'The plane is still sitting politely on the ground in Paris. Time for one last message with far too many hearts.',
-        checkin:'Check-in is open at counters 8-9 in terminal 2E. Suitcase first, coffee after.',
-        board:function(g){return 'Gate '+g+' is calling. Find the seat, buckle up, blow a kiss.';},
-        late:'The plane is still on the ground in Paris. A little extra time for hearts.',
-        taxi:'Doors closed, rolling out to the runway. Wave towards the west.',
-        air:'AF080 is airborne and whooshing towards San Francisco. One heart is following along the whole way.',
-        descent:'The descent has begun. The Golden Gate is just around the corner.',
-        taxiin:'Wheels down, rolling to the gate. The phone comes back on any minute.',
-        done:'Wheels down in San Francisco. Breathe out, baby is safe and sound.'},
-      ground:'Paris, both feet on the ground',arrivedAt:'San Francisco, at last',
-      left:function(k){return k+' km to go to San Francisco';},leftDone:'The whole way done',
-      pct:function(p){return p+'% of the way';},
-      cDep:'Departs in',cArr:'Arrives in',cDone:'Arrived at',
-      cDepSub:function(t,g){return 'Departure '+t+' from gate '+g;},cArrSub:function(t){return 'Expected arrival '+t+' local time';},cDoneSub:function(d){return d+' ago';},
-      miss:['No missing yet, just butterflies','Missing you a little already','Missing you quite a lot','Missing you terribly','Missing you something wild','Far away, safe and sound'],
-      h_:' h ',m_:' min',s_:' s',loc:'en-GB',
-      nudged:function(n){return 'Adjusted '+(n>0?'+':'')+n+' min';}
+      loc:'en-GB',tag:'Baby intel · San Francisco',song:'Put the song on',songs:'deLillos on YouTube Music',
+      head:'My <em>baby</em> is in San Francisco',there:'With baby',home:'At home',
+      callT:'Can we call?',wxT:'Weather with baby now',jackT:'Jacket-o-meter',sunT:'Daylight today',fcT:'The next days in San Francisco',
+      f1:'Weather, temperature and sun times come from',f1b:', refreshed every quarter of an hour.',f2:'With a fond nod to deLillos and "Min beibi dro avsted".',f4:'A Butter Bot from',
+      pill:['Night with baby','Morning with baby','Late morning with baby','Lunchtime with baby','Afternoon with baby','Evening with baby','Late with baby'],
+      sub:['Baby is asleep, hopefully. Jet lag may have other plans.','Morning by the bay. The first coffee is probably on its way.','Late morning in San Francisco. The fog is lifting, or pretending to.','Lunchtime. Possibly a burrito in the Mission.','Afternoon on the hills. The city is steep, and the legs can tell.','Evening by the Pacific, with something good on the plate.','Late with baby. Nearly bedtime.'],
+      behind:function(h){return h===0?'Baby and home are on the same time':'Baby is '+Math.abs(h)+' hours '+(h>0?'behind':'ahead of')+' home';},
+      callYes:'Yes, call now!',callSleep:'Hold on. Baby is asleep.',callSoon:'Soon. Baby is waking up.',callLate:'A bit late for baby now.',callHome:'It is night at home. Send a message.',
+      callUntil:function(a,b){return 'The window is open until '+a+' in Oslo ('+b+' in San Francisco).';},
+      callNext:function(a,b,d){return 'The next window opens at '+a+' in Oslo ('+b+' in San Francisco), in '+d+'.';},
+      wx:{clear:'Clear',mostly:'Mostly clear',partly:'Partly cloudy',cloud:'Overcast',fog:'Fog',drizzle:'Drizzle',rain:'Rain',snow:'Snow',showers:'Showers',storm:'Thunder'},
+      feels:function(a,w,h){return 'Feels like '+a+'°, wind '+w+' m/s, humidity '+h+'%';},
+      cmp:function(d){return d===0?'Exactly as warm as Oslo.':Math.abs(d)+(Math.abs(d)===1?' degree ':' degrees ')+(d>0?'warmer':'colder')+' than Oslo.';},
+      jack:{rain:['Rain jacket','It is raining, or about to.'],fog:['Layers on layers','The fog is in, and it bites harder than the thermometer says.'],hot:['A T-shirt will do','Warm enough to leave the jacket behind.'],mild:['Light jacket','Lovely in the sun, brisk in the shade.'],cool:['Jacket, plus one more layer','Classic San Francisco: bring more than you think.'],cold:['Jacket and scarf','Cold, for California.']},
+      sunMore:function(d){return 'Baby gets '+d+' more daylight than Oslo';},sunLess:function(d){return 'Baby gets '+d+' less daylight than Oslo';},
+      sunLine:function(a,b,d){return 'Sun up '+a+', down '+b+' · '+d;},
+      today:'Today',rain:function(p){return p+'%';},osl:function(t){return 'Oslo '+t+'°';},
+      fcNote:'Highest and lowest temperature, chance of rain in per cent, and Oslo for comparison.',
+      noWx:'Could not reach the weather',noWxSub:'The clocks keep going anyway. Trying again shortly.',
+      stamp:function(c){return 'Last fetched at '+c+'.';},h_:' h ',m_:' min'
     }
   };
-  // Great-circle regions by share of the route flown: [upper bound, no, en]
-  var REG=[[.015,'Nord-Frankrike','Northern France'],[.035,'Den engelske kanal','The English Channel'],[.08,'England','England'],
-    [.12,'Irskesjøen og Nord-Irland','The Irish Sea and Northern Ireland'],[.17,'Atlanterhavet, vest for Skottland','The Atlantic, west of Scotland'],
-    [.27,'Atlanterhavet, like sør for Island','The Atlantic, just south of Iceland'],[.34,'Havet mellom Island og Grønland','The sea between Iceland and Greenland'],
-    [.40,'Grønlandsisen','The Greenland ice sheet'],[.47,'Davisstredet','The Davis Strait'],[.52,'Baffin Island','Baffin Island'],
-    [.56,'Hudsonstredet','Hudson Strait'],[.665,'Hudsonbukta','Hudson Bay'],[.74,'Manitoba','Manitoba'],[.815,'Saskatchewan','Saskatchewan'],
-    [.87,'Montana','Montana'],[.915,'Idaho','Idaho'],[.955,'Oregon og Nevada','Oregon and Nevada'],[1.01,'California','California']];
-
 
   var $=function(id){return document.getElementById(id);};
-  var route=$('route'), plane=$('plane'), heartsG=$('hearts'), L=route.getTotalLength(), NH=13, hearts=[];
-  for(var i=0;i<NH;i++){
-    var p=route.getPointAtLength(L*(i+.5)/NH), u=document.createElementNS('http://www.w3.org/2000/svg','use');
-    u.setAttribute('href','#heart'); u.setAttribute('transform','translate('+p.x.toFixed(1)+' '+(p.y-2).toFixed(1)+') scale(.62)');
-    heartsG.appendChild(u); hearts.push(u);
-  }
-
-  function rad(x){return x*Math.PI/180;}
-  function km(p,q){var a=Math.pow(Math.sin(rad(q[0]-p[0])/2),2)+Math.cos(rad(p[0]))*Math.cos(rad(q[0]))*Math.pow(Math.sin(rad(q[1]-p[1])/2),2);return 2*Math.asin(Math.sqrt(a))*6371;}
   function num(x){return typeof x==='number'&&isFinite(x)?x:null;}
-  function clock(ts,tz){var o={hour:'2-digit',minute:'2-digit',hour12:false}; if(tz) o.timeZone=tz; return new Intl.DateTimeFormat('en-GB',o).format(ts);}
-  function dur(ms,t){
-    var s=Math.max(0,Math.floor(ms/1000)), h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60;
-    if(h>0) return h+t.h_+String(m).padStart(2,'0')+t.m_;
-    return m+t.m_+' '+String(x).padStart(2,'0')+t.s_;
+  function deg(x){var r=Math.round(x); return (r<0?'−':'')+Math.abs(r);}
+  // Wall-clock time in a zone, as a timestamp read with the UTC getters.
+  function wall(ts,tz){
+    var o={}; new Intl.DateTimeFormat('en-GB',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hour12:false})
+      .formatToParts(ts).forEach(function(p){o[p.type]=parseInt(p.value,10);});
+    return Date.UTC(o.year,o.month-1,o.day,o.hour%24,o.minute);
+  }
+  function hourIn(ts,tz){var w=new Date(wall(ts,tz)); return w.getUTCHours()+w.getUTCMinutes()/60;}
+  function clock(ts,tz){return new Intl.DateTimeFormat('en-GB',{hour:'2-digit',minute:'2-digit',hour12:false,timeZone:tz}).format(ts);}
+  function dur(ms,t){var m=Math.max(0,Math.round(ms/MIN)), h=Math.floor(m/60); return h>0?h+t.h_+String(m%60).padStart(2,'0')+t.m_:m+t.m_;}
+
+  /* ---- weather ---- */
+  function kind(code){
+    if(code===0) return 'clear'; if(code===1) return 'mostly'; if(code===2) return 'partly'; if(code===3) return 'cloud';
+    if(code===45||code===48) return 'fog'; if(code>=51&&code<=57) return 'drizzle'; if(code>=61&&code<=67) return 'rain';
+    if((code>=71&&code<=77)||code===85||code===86) return 'snow'; if(code>=80&&code<=82) return 'showers'; if(code>=95) return 'storm';
+    return 'cloud';
+  }
+  var ICON={clear:'sun',mostly:'sun',partly:'part',cloud:'cloud',fog:'fog',drizzle:'rain',rain:'rain',showers:'rain',snow:'snow',storm:'storm'};
+  function parseWx(j){
+    if(!j||!j.current||!j.daily||num(j.current.temperature_2m)===null||num(j.utc_offset_seconds)===null) return null;
+    var c=j.current, d=j.daily, off=j.utc_offset_seconds*1000, days=[];
+    var inst=function(s){var v=Date.parse(String(s)+':00Z'); return isFinite(v)?v-off:null;};
+    for(var i=0;i<(d.time||[]).length;i++){
+      days.push({date:String(d.time[i]),code:num((d.weather_code||[])[i]),hi:num((d.temperature_2m_max||[])[i]),lo:num((d.temperature_2m_min||[])[i]),
+        rain:num((d.precipitation_probability_max||[])[i]),rise:inst((d.sunrise||[])[i]),set:inst((d.sunset||[])[i]),light:num((d.daylight_duration||[])[i])});
+    }
+    return {temp:c.temperature_2m,feels:num(c.apparent_temperature),hum:num(c.relative_humidity_2m),code:num(c.weather_code),wind:num(c.wind_speed_10m),days:days};
+  }
+  function url(p){
+    return 'https://api.open-meteo.com/v1/forecast?latitude='+p.lat+'&longitude='+p.lon+
+      '&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m'+
+      '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,daylight_duration'+
+      '&timezone=auto&forecast_days=6&wind_speed_unit=ms';
+  }
+  function loadWx(){
+    var get=function(k){return fetch(url(P[k])).then(function(r){if(!r.ok) throw 0; return r.json();}).then(function(j){var w=parseWx(j); if(w) wx[k]=w; return !!w;}).catch(function(){return false;});};
+    Promise.all([get('sf'),get('home')]).then(function(ok){ wxTried=true; if(ok[0]) wxAt=Date.now(); renderWx(); render(); });
   }
 
-  /* ---- radar ---- */
-  function clean(d){
-    if(!d||typeof d!=='object'||num(d.checkedAt)===null) return null;
-    return {checkedAt:d.checkedAt,seen:!!d.seen,onGround:d.onGround==null?null:!!d.onGround,lat:num(d.lat),lon:num(d.lon),alt:num(d.alt),gs:num(d.gs),posAt:num(d.posAt),tookOffAt:num(d.tookOffAt),landedAt:num(d.landedAt)};
+  /* ---- sun and sky ---- */
+  function sunTimes(k,now){
+    var w=wx[k], best=null;
+    if(w) w.days.forEach(function(d){ if(d.rise&&d.set){ var gap=Math.abs(now-(d.rise+d.set)/2); if(!best||gap<best.gap) best={rise:d.rise,set:d.set,gap:gap}; } });
+    if(best&&best.gap<18*HOUR) return best;
+    var p=P[k], start=Math.floor((now+p.off*HOUR)/DAY)*DAY-p.off*HOUR;
+    return {rise:start+p.rise[0]*HOUR+p.rise[1]*MIN,set:start+p.set[0]*HOUR+p.set[1]*MIN};
   }
-  function getJson(url,headers){return fetch(url,{cache:'no-store',headers:headers||{}}).then(function(r){if(!r.ok) throw 0; return r.json();});}
-  function pollStatus(){
-    var now=Date.now();
-    if(now<DEP0-4*HOUR||now>ARR0+12*HOUR||(raw&&raw.landedAt&&now-raw.landedAt>HOUR)) return;
-    getJson(STATUS_API,{Accept:'application/vnd.github.raw+json'})
-      .catch(function(){return getJson(STATUS_RAW+'?t='+Math.floor(now/MIN));})
-      .then(function(j){ var c=clean(j); if(c&&(!raw||c.checkedAt>=raw.checkedAt)){ raw=c; render(); } })
-      .catch(function(){});
+  function paintSky(k,now){
+    var el=$('sky-'+k), s=sunTimes(k,now), light=s.set-s.rise, dark=DAY-light, isDay=now>=s.rise&&now<s.set, p, mode;
+    if(isDay){ p=(now-s.rise)/light; mode=(now-s.rise<35*MIN||s.set-now<35*MIN)?'dusk':'day'; }
+    else { p=now<s.rise?1-(s.rise-now)/dark:(now-s.set)/dark; mode=((now<s.rise&&s.rise-now<35*MIN)||(now>=s.set&&now-s.set<35*MIN))?'dusk':'night'; }
+    p=Math.max(0,Math.min(1,p));
+    var cx=30+240*p, cy=150-Math.sin(Math.PI*p)*112, orb=el.querySelector('.s-orb'), bite=el.querySelector('.s-bite');
+    el.querySelector('.s-sky').setAttribute('fill',SKY[mode]);
+    el.querySelector('.s-stars').setAttribute('opacity',mode==='night'?'1':'0');
+    orb.setAttribute('cx',cx.toFixed(1)); orb.setAttribute('cy',cy.toFixed(1)); orb.setAttribute('fill',isDay?'#ffc94a':'#fffdf6');
+    bite.setAttribute('cx',(cx+9).toFixed(1)); bite.setAttribute('cy',(cy-5).toFixed(1)); bite.setAttribute('fill',SKY[mode]); bite.setAttribute('opacity',isDay?'0':'1');
   }
 
-  /* ---- where is beibi ---- */
-  function state(now){
-    var S=raw, dep=DEP0+nudge*MIN, arr=ARR0+nudge*MIN, up=dep+15*MIN, down=arr-8*MIN, air=down-up, ph, f=0, anchor=null;
-    var fresh=S&&now-S.checkedAt<25*MIN, late=false;
-    if(S&&S.tookOffAt){ up=S.tookOffAt; down=up+air; }
-    else if(fresh&&S.seen&&S.onGround&&now>=up){ late=true; up=now+MIN; down=up+air; }
-    if(S&&S.tookOffAt&&!S.onGround&&S.posAt&&S.lat!==null&&S.lon!==null){
-      var p=[S.lat,S.lon], d1=km(CDG,p), d2=km(p,SFO);
-      anchor={t:S.posAt,f:d1/(d1+d2)};
-      if(S.gs>250&&anchor.f>.03) down=S.posAt+d2/(S.gs*1.852)*HOUR+8*MIN;
-    }
-    if(S&&S.landedAt) down=S.landedAt;
-    if(S&&(S.tookOffAt||late)) arr=down+8*MIN;
-    if(now<dep-180*MIN) ph='pre';
-    else if(now<dep-45*MIN) ph='checkin';
-    else if(now<dep) ph='board';
-    else if(now<up) ph=late?'late':'taxi';
-    else if(now<down){
-      f=(now-up)/(down-up);
-      if(anchor&&down>anchor.t) f=anchor.f+(1-anchor.f)*(now-anchor.t)/(down-anchor.t);
-      f=Math.max(0,Math.min(1,f)); ph=(down-now<30*MIN)?'descent':'air';
-    }
-    else if(now<arr){ ph='taxiin'; f=1; }
-    else { ph='done'; f=1; }
-    return {ph:ph,f:f,dep:dep,arr:arr};
+  /* ---- calling window: 08 to 22 in both places ---- */
+  function awake(ts,tz){var h=hourIn(ts,tz); return h>=8&&h<22;}
+  function both(ts){return awake(ts,P.sf.tz)&&awake(ts,P.home.tz);}
+  function callInfo(now){
+    var ok=both(now), step=5*MIN, t0=Math.ceil(now/step)*step, i;
+    for(i=0;i<600;i++){ if(both(t0+i*step)!==ok) return {ok:ok,at:t0+i*step}; }
+    return {ok:ok,at:null};
   }
+
   function staticText(){
     var t=T[lang];
     document.documentElement.lang=lang==='no'?'nb':'en';
     document.querySelectorAll('[data-i18n]').forEach(function(el){var k=el.getAttribute('data-i18n'); if(typeof t[k]==='string') el.textContent=t[k];});
-    $('scene-title').textContent=t.scene;
+    $('headline').innerHTML=t.head;
     $('lang-no').setAttribute('aria-pressed',String(lang==='no'));
     $('lang-en').setAttribute('aria-pressed',String(lang==='en'));
   }
-  var lastHead='';
   function render(){
-    var t=T[lang], now=Date.now(), s=state(now), f=s.f, ph=s.ph, nf=new Intl.NumberFormat(t.loc);
-    var hk=(ph==='pre'||ph==='checkin'||ph==='late')?'pre':ph==='board'?'board':ph==='done'?'done':'air';
-    if(lastHead!==lang+hk){ $('headline').innerHTML=t.h[hk]; lastHead=lang+hk; }
-    var sb=t.sub[ph]; $('pill').textContent=t.pill[ph]; $('subline').textContent=typeof sb==='function'?sb(gate):sb;
-
-    var lv=$('live'), wl=$('where-live'), stamp='', flying='';
-    if(raw&&raw.posAt){
-      if(raw.landedAt) stamp=t.rLanded(clock(raw.landedAt,'America/Los_Angeles'));
-      else if(raw.tookOffAt) stamp=now-raw.posAt<15*MIN?t.rLive(clock(raw.posAt)):t.rGap(clock(raw.posAt));
-      else if(raw.onGround&&now-raw.posAt<20*MIN) stamp=t.rGround;
-      if(raw.tookOffAt&&!raw.onGround&&now-raw.posAt<15*MIN&&raw.alt&&raw.gs) flying=t.altspd(nf.format(Math.round(raw.alt*.3048/10)*10),nf.format(Math.round(raw.gs*1.852)));
-    }
-    lv.hidden=!stamp; lv.textContent=stamp; wl.hidden=!flying; wl.textContent=flying;
-    $('nudge').hidden=!!(raw&&raw.tookOffAt); $('t-gate').textContent=gate;
-
-    var pt=route.getPointAtLength(L*f), a=route.getPointAtLength(L*Math.max(0,f-.01)), b=route.getPointAtLength(L*Math.min(1,f+.01));
-    var ang=Math.atan2(b.y-a.y,b.x-a.x)*180/Math.PI*.6;
-    if(ph==='done') ang=0;
-    plane.setAttribute('transform','translate('+pt.x.toFixed(1)+' '+pt.y.toFixed(1)+') rotate('+ang.toFixed(1)+')');
-    hearts.forEach(function(h,i){var on=f>(i+.5)/NH; h.setAttribute('fill',on?'#ff3b86':'#7b4a70'); h.setAttribute('opacity',on?'1':'.28');});
-
-    var depC=clock(s.dep,'Europe/Paris'), arrC=clock(s.arr,'America/Los_Angeles');
-    $('end-dep').textContent=depC; $('end-arr').textContent=arrC; $('t-dep').textContent=depC; $('t-arr').textContent=arrC;
-    $('pct').textContent=t.pct(Math.round(f*100));
-
-    var stepIdx={pre:-1,checkin:0,board:1,late:1,taxi:2,air:2,descent:2,taxiin:2,done:3}[ph];
-    Array.prototype.forEach.call($('steps').children,function(li,i){
-      li.className=i<stepIdx?'done':i===stepIdx?'now':''; if(i===stepIdx) li.setAttribute('aria-current','step'); else li.removeAttribute('aria-current');
+    var t=T[lang], now=Date.now(), h=hourIn(now,P.sf.tz);
+    var slot=h<6?0:h<9?1:h<12?2:h<14?3:h<18?4:h<22?5:6;
+    $('pill').textContent=t.pill[slot]; $('subline').textContent=t.sub[slot];
+    ['sf','home'].forEach(function(k){
+      var tz=P[k].tz;
+      $(k+'-clock').textContent=clock(now,tz);
+      $(k+'-date').textContent=new Intl.DateTimeFormat(t.loc,{weekday:'long',day:'numeric',month:'long',timeZone:tz}).format(now);
+      paintSky(k,now);
     });
+    $('behind').textContent=t.behind(Math.round((wall(now,P.home.tz)-wall(now,P.sf.tz))/HOUR));
 
-    var kmv=Math.round(KM*f), where;
-    if(f<=0) where=t.ground; else if(ph==='done'||ph==='taxiin') where=t.arrivedAt;
-    else { for(var i=0;i<REG.length;i++){ if(f<REG[i][0]){ where=REG[i][lang==='no'?1:2]; break; } } }
-    $('where').textContent=where;
-    $('where-sub').textContent=f>=1?t.leftDone:t.left(nf.format(KM-kmv));
-
-    var cl=$('count-label'), cv=$('count'), cs=$('count-sub');
-    if(ph==='late'){ cl.textContent=t.cLate; cv.textContent=depC; cs.textContent=t.cLateSub; }
-    else if(now<s.dep){ cl.textContent=t.cDep; cv.textContent=dur(s.dep-now,t); cs.textContent=t.cDepSub(depC,gate); }
-    else if(now<s.arr){ cl.textContent=t.cArr; cv.textContent=dur(s.arr-now,t); cs.textContent=t.cArrSub(arrC); }
-    else { cl.textContent=t.cDone; cv.textContent=arrC; cs.textContent=t.cDoneSub(dur(now-s.arr,t)); }
-
-    var lvl=ph==='done'?5:kmv<=0?0:kmv<1500?1:kmv<4000?2:kmv<7000?3:4;
-    $('miss').textContent=t.miss[lvl]; $('meter').style.width=(f*100).toFixed(1)+'%'; $('km').textContent=nf.format(kmv);
-    $('clock-par').textContent=clock(now,'Europe/Paris'); $('clock-sfo').textContent=clock(now,'America/Los_Angeles');
-    $('nudge-state').textContent=nudge?t.nudged(nudge):'';
+    var c=callInfo(now), box=$('call'), big, sub='';
+    if(c.ok) big=t.callYes;
+    else if(h>=6&&h<8) big=t.callSoon;
+    else if(h<6||h>=23) big=t.callSleep;
+    else if(h>=22) big=t.callLate;
+    else big=t.callHome;
+    if(c.at) sub=c.ok?t.callUntil(clock(c.at,P.home.tz),clock(c.at,P.sf.tz)):t.callNext(clock(c.at,P.home.tz),clock(c.at,P.sf.tz),dur(c.at-now,t));
+    box.className=c.ok?'call yes':'call';
+    if($('call-big').textContent!==big) $('call-big').textContent=big;
+    if($('call-sub').textContent!==sub) $('call-sub').textContent=sub;
   }
-  function setLang(l){ lang=l; try{localStorage.setItem('beibi-lang',l);}catch(e){} staticText(); render(); }
-  function setNudge(n){ nudge=Math.max(-120,Math.min(600,n)); try{localStorage.setItem('beibi-nudge',String(nudge));}catch(e){} render(); }
+  function renderWx(){
+    var t=T[lang], s=wx.sf, o=wx.home, now=Date.now();
+    ['sf','home'].forEach(function(k){
+      var w=wx[k], el=$(k+'-temp'); el.textContent='';
+      if(!w){ el.innerHTML='&nbsp;'; return; }
+      el.appendChild(document.createTextNode(deg(w.temp)+'° '));
+      var sp=document.createElement('span'); sp.textContent=w.code===null?'':t.wx[kind(w.code)]; el.appendChild(sp);
+    });
+    if(!s){
+      if(wxTried){ $('wx-big').textContent=t.noWx; $('wx-sub').textContent=t.noWxSub; $('wx-cmp').textContent=''; $('jack-big').textContent='?'; $('jack-sub').textContent=t.noWxSub; }
+      return;
+    }
+    var k=kind(s.code===null?3:s.code), feels=s.feels===null?s.temp:s.feels;
+    $('wx-big').textContent=deg(s.temp)+'° · '+t.wx[k];
+    $('wx-sub').textContent=t.feels(deg(feels),s.wind===null?'?':Math.round(s.wind),s.hum===null?'?':Math.round(s.hum));
+    $('wx-cmp').textContent=o?t.cmp(Math.round(s.temp)-Math.round(o.temp)):'';
+
+    var today=s.days[0]||{}, wet=k==='rain'||k==='drizzle'||k==='showers'||k==='storm'||(today.rain!==null&&today.rain>=60);
+    var j=wet?'rain':k==='fog'?'fog':feels>=20?'hot':feels>=15?'mild':feels>=10?'cool':'cold';
+    $('jack-big').textContent=t.jack[j][0]; $('jack-sub').textContent=t.jack[j][1];
+
+    var line=function(key,w){
+      var d=w&&w.days[0]; if(!d||!d.rise||!d.set) return null;
+      var tz=P[key].tz, light=d.light!==null?d.light*1000:d.set-d.rise, r=hourIn(d.rise,tz), e=hourIn(d.set,tz), bar=$('sun-'+key+'-bar');
+      $('sun-'+key).textContent=t.sunLine(clock(d.rise,tz),clock(d.set,tz),dur(light,t));
+      bar.style.marginLeft=(r/24*100).toFixed(1)+'%'; bar.style.width=(Math.max(0,e-r)/24*100).toFixed(1)+'%';
+      return light;
+    };
+    var ls=line('sf',s), lo=line('home',o);
+    if(ls!==null&&lo!==null) $('sun-big').textContent=ls>=lo?t.sunMore(dur(ls-lo,t)):t.sunLess(dur(lo-ls,t));
+
+    var list=$('days'), byDate={}; list.textContent='';
+    if(o) o.days.forEach(function(d){byDate[d.date]=d;});
+    s.days.slice(0,5).forEach(function(d,i){
+      if(d.hi===null) return;
+      var li=document.createElement('li'), add=function(cls,txt){var e=document.createElement('span'); e.className=cls; e.textContent=txt; li.appendChild(e);};
+      var noon=Date.parse(d.date+'T12:00:00Z');
+      add('d',i===0?t.today:new Intl.DateTimeFormat(t.loc,{weekday:'short',timeZone:'UTC'}).format(noon));
+      var svg=document.createElementNS('http://www.w3.org/2000/svg','svg'), use=document.createElementNS('http://www.w3.org/2000/svg','use');
+      svg.setAttribute('viewBox','0 0 40 40'); svg.setAttribute('role','img'); svg.setAttribute('aria-label',t.wx[kind(d.code===null?3:d.code)]);
+      use.setAttribute('href','#ic-'+ICON[kind(d.code===null?3:d.code)]); svg.appendChild(use); li.appendChild(svg);
+      add('hi',deg(d.hi)+'°'); if(d.lo!==null) add('lo',deg(d.lo)+'°');
+      if(d.rain!==null) add('rain',t.rain(Math.round(d.rain)));
+      if(byDate[d.date]&&byDate[d.date].hi!==null) add('osl',t.osl(deg(byDate[d.date].hi)));
+      list.appendChild(li);
+    });
+    $('fc-note').textContent=t.fcNote;
+    $('wx-stamp').textContent=wxAt?t.stamp(clock(wxAt)):'';
+  }
+  function setLang(l){ lang=l; try{localStorage.setItem('beibi-lang',l);}catch(e){} staticText(); render(); renderWx(); }
   $('lang-no').addEventListener('click',function(){setLang('no');});
   $('lang-en').addEventListener('click',function(){setLang('en');});
-  $('nudge-minus').addEventListener('click',function(){setNudge(nudge-5);});
-  $('nudge-plus').addEventListener('click',function(){setNudge(nudge+5);});
-  $('nudge-reset').addEventListener('click',function(){setNudge(0);});
-  staticText(); render(); setInterval(render,1000);
-  pollStatus(); setInterval(pollStatus,2*MIN);
+  staticText(); render(); renderWx(); setInterval(render,1000);
+  loadWx(); setInterval(loadWx,15*MIN);
+  document.addEventListener('visibilitychange',function(){ if(!document.hidden&&Date.now()-wxAt>15*MIN) loadWx(); });
 })();
